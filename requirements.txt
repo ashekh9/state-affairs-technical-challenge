@@ -1,0 +1,6 @@
+requests
+beautifulsoup4
+openai-whisper
+playwright
+schedule
+yt-dlp
