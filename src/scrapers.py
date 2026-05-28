@@ -93,13 +93,15 @@ def extract_senate_media_url(page, title):
         if ".mp4" in url or ".m3u8" in url:
             captured_urls.append(response.url)
 
-    page.once("response", capture_response)
+    page.on("response", capture_response)
 
     # Click the visible Senate card by title
     page.get_by_text(title, exact=False).first.click(timeout=15000)
 
     # Give the video player time to request the actual media file
     page.wait_for_timeout(8000)
+    
+    page.remove_listener("response", capture_response)
 
     if not captured_urls:
         raise ValueError(f"No media URL captured for Senate video: {title}")
@@ -185,6 +187,9 @@ def discover_senate_videos(limit=3):
         # Extract media URLs for each candidate title by clicking and monitoring network requests
         for title in candidate_titles:
             try:
+                page.goto(SENATE_URL, wait_until="load", timeout=60000)
+                page.wait_for_timeout(5000)
+                
                 media_url = extract_senate_media_url(page, title)
 
                 videos.append({
